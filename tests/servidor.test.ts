@@ -1,0 +1,21 @@
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { handler } from "../src/servidor.ts";
+let server: any; let base = "";
+before(async () => { server = createServer(handler); await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  base = "http://127.0.0.1:" + server.address().port; });
+after(() => server.close());
+test("health", async () => { const d = await (await fetch(base + "/api/health")).json();
+  assert.deepEqual(d, { ok: true, agente: "ara1869", porta: 18690 }); });
+test("demo endpoint", async () => { const d = await (await fetch(base + "/api/demo")).json();
+  assert.equal(d.items.length, 6); assert.ok(d.summary.best); });
+test("page serves trilingual html", async () => { const html = await (await fetch(base + "/")).text();
+  assert.ok(html.includes('data-lang="pt"') && html.includes("#facc15")); });
+test("post plan and validation error", async () => {
+  const entrada = JSON.parse(await (await import("node:fs")).readFileSync("exemplo/entrada.json", "utf-8"));
+  const ok = await fetch(base + "/api/plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entrada) });
+  assert.equal(ok.status, 200); const d = await ok.json(); assert.ok(d.score >= 0 && d.score <= 100);
+  const bad = await fetch(base + "/api/plan", { method: "POST", body: "{}" });
+  assert.equal(bad.status, 400);
+});
