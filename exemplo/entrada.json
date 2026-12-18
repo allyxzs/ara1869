@@ -1,0 +1,7 @@
+{
+  "connectionMin": 75,
+  "bufferMin": 60,
+  "lockerHours": 4,
+  "luggageKg": 14,
+  "walkMeters": 350
+}
